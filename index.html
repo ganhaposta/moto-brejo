@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="MOTO BREJO - Aplicativo de mobilidade urbana em Brejo da Madre de Deus.">
+  <title>MOTO BREJO | Mobilidade urbana</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg: #101820;
+      --panel: #182630;
+      --gold: #f4b942;
+      --gold2: #ffcf70;
+      --text: #f7f8fa;
+      --muted: #aab6bf;
+      --line: rgba(255,255,255,.10);
+      --green: #29c47a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 7%;
+      border-bottom: 1px solid var(--line);
+      background: #111c25;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .logo span { color: var(--gold); }
+
+    .location {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .header-button, .primary-button {
+      border: 0;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #17202a;
+      font-weight: 800;
+      padding: 12px 18px;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(1100px, 90%);
+      margin: auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      align-items: center;
+      gap: 35px;
+      padding: 75px 0 55px;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      font-size: clamp(38px, 6vw, 64px);
+      line-height: 1.04;
+      margin: 15px 0;
+    }
+
+    h1 span { color: var(--gold); }
+
+    .hero p {
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 540px;
+    }
+
+    .hero-art {
+      min-height: 270px;
+      border: 1px solid rgba(244,185,66,.25);
+      border-radius: 25px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(244,185,66,.20), transparent 55%),
+        linear-gradient(145deg, #243743, #131e27);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 110px;
+    }
+
+    .section-title {
+      font-size: 25px;
+      margin: 15px 0 20px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 45px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .card .emoji { font-size: 30px; }
+
+    .card h3 { margin: 14px 0 8px; }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .notice {
+      border: 1px solid rgba(244,185,66,.25);
+      background: rgba(244,185,66,.07);
+      border-radius: 14px;
+      padding: 17px;
+      color: #f4d99e;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 45px;
+    }
+
+    .auth-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      padding-bottom: 60px;
+    }
+
+    .auth-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 25px;
+    }
+
+    .auth-box h2 { margin-top: 0; }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 15px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      color: white;
+      background: #101a22;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--gold); }
+
+    .auth-box button {
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .message {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: rgba(244,185,66,.10);
+      color: var(--gold2);
+    }
+
+    .message.show { display: block; }
+
+    .account {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 25px;
+      margin-bottom: 50px;
+    }
+
+    .account.show { display: block; }
+
+    .logout {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: white;
+      border-radius: 9px;
+      padding: 11px 16px;
+      cursor: pointer;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 25px 7%;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 750px) {
+      header { padding: 16px 5%; }
+      .hero { grid-template-columns: 1fr; padding-top: 45px; }
+      .hero-art { min-height: 190px; font-size: 85px; }
+      .cards { grid-template-columns: 1fr; }
+      .auth-area { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <div class="logo"><span>MOTO</span> BREJO</div>
+      <div class="location">Brejo da Madre de Deus • Pernambuco</div>
+    </div>
+    <button class="header-button" onclick="document.getElementById('acesso').scrollIntoView({behavior:'smooth'})">
+      Entrar
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">MOBILIDADE NA SUA CIDADE</div>
+        <h1>Sua corrida.<br><span>Do seu jeito.</span></h1>
+        <p>
+          Uma nova maneira de solicitar corridas de mototáxi em
+          Brejo da Madre de Deus. Praticidade para passageiros
+          e oportunidades para mototaxistas.
+        </p>
+        <button class="primary-button" onclick="document.getElementById('acesso').scrollIntoView({behavior:'smooth'})">
+          Acessar aplicativo
+        </button>
+      </div>
+
+      <div class="hero-art" aria-label="Motocicleta">🏍️</div>
+    </section>
+
+    <h2 class="section-title">Como funciona</h2>
+
+    <section class="cards">
+      <article class="card">
+        <div class="emoji">📍</div>
+        <h3>Solicite sua corrida</h3>
+        <p>Informe o local de partida e o destino para solicitar seu mototáxi.</p>
+      </article>
+
+      <article class="card">
+        <div class="emoji">🏍️</div>
+        <h3>Mototaxistas</h3>
+        <p>Profissionais poderão se cadastrar e receber solicitações pelo aplicativo, após aprovação.</p>
+      </article>
+
+      <article class="card">
+        <div class="emoji">💳</div>
+        <h3>Pagamento direto</h3>
+        <p>Pagamento em dinheiro ou PIX diretamente ao mototaxista.</p>
+      </article>
+    </section>
+
+    <div class="notice">
+      <strong>Informação:</strong> o MOTO BREJO está em fase de desenvolvimento.
+      As funções de localização, cálculo de tarifas e solicitação de corridas
+      serão ativadas nas próximas etapas.
+    </div>
+
+    <section id="acesso">
+      <h2 class="section-title">Acesso ao aplicativo</h2>
+
+      <div id="account" class="account">
+        <h2>Bem-vindo ao MOTO BREJO!</h2>
+        <p id="user-email"></p>
+        <p>Seu acesso foi realizado. As funcionalidades da sua conta serão liberadas conforme a configuração do perfil.</p>
+        <button class="logout" onclick="logout()">Sair da conta</button>
+      </div>
+
+      <div class="auth-area" id="auth-forms">
+        <div class="auth-box">
+          <h2>Entrar</h2>
+          <p style="color:var(--muted);font-size:13px">Acesse sua conta cadastrada.</p>
+
+          <form id="login-form">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" type="email" autocomplete="email" required>
+
+            <label for="login-password">Senha</label>
+            <input id="login-password" type="password" autocomplete="current-password" required>
+
+            <button class="primary-button" type="submit">Entrar</button>
+          </form>
+          <div id="login-message" class="message"></div>
+        </div>
+
+        <div class="auth-box">
+          <h2>Criar conta de passageiro</h2>
+          <p style="color:var(--muted);font-size:13px">Cadastre-se para utilizar o aplicativo.</p>
+
+          <form id="register-form">
+            <label for="register-name">Nome completo</label>
+            <input id="register-name" type="text" autocomplete="name" required>
+
+            <label for="register-phone">Telefone</label>
+            <input id="register-phone" type="tel" autocomplete="tel" required>
+
+            <label for="register-email">E-mail</label>
+            <input id="register-email" type="email" autocomplete="email" required>
+
+            <label for="register-password">Criar senha</label>
+            <input id="register-password" type="password" minlength="6" autocomplete="new-password" required>
+
+            <button class="primary-button" type="submit">Criar minha conta</button>
+          </form>
+          <div id="register-message" class="message"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    MOTO BREJO • Mobilidade urbana em Brejo da Madre de Deus–PE
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://wfaqjapygayexuwlinso.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_hhcHXOiqe65etgY86w5cKA_ZFNLVoXV";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    function showMessage(id, message, success = false) {
+      const box = document.getElementById(id);
+      box.textContent = message;
+      box.style.color = success ? "#7ee2ae" : "#ffcf70";
+      box.classList.add("show");
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const button = event.submitter;
+      button.disabled = true;
+      button.textContent = "Entrando...";
+
+      try {
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        const { error } = await db.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        showMessage("login-message", "Login realizado com sucesso!", true);
+        await updateSession();
+      } catch (error) {
+        showMessage("login-message", error.message || "Não foi possível entrar.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Entrar";
+      }
+    });
+
+    document.getElementById("register-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const button = event.submitter;
+      button.disabled = true;
+      button.textContent = "Criando conta...";
+
+      try {
+        const name = document.getElementById("register-name").value.trim();
+        const phone = document.getElementById("register-phone").value.trim();
+        const email = document.getElementById("register-email").value.trim();
+        const password = document.getElementById("register-password").value;
+
+        const { data, error } = await db.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: name,
+              phone: phone
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          showMessage("register-message", "Conta criada com sucesso!", true);
+          await updateSession();
+        } else {
+          showMessage(
+            "register-message",
+            "Cadastro recebido! Confira seu e-mail para confirmar a conta, se a confirmação estiver ativada.",
+            true
+          );
+        }
+      } catch (error) {
+        showMessage("register-message", error.message || "Não foi possível criar a conta.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Criar minha conta";
+      }
+    });
+
+    async function updateSession() {
+      const { data } = await db.auth.getSession();
+      const session = data.session;
+
+      if (session) {
+        document.getElementById("account").classList.add("show");
+        document.getElementById("auth-forms").style.display = "none";
+        document.getElementById("user-email").textContent =
+          "Conta: " + session.user.email;
+      } else {
+        document.getElementById("account").classList.remove("show");
+        document.getElementById("auth-forms").style.display = "grid";
+      }
+    }
+
+    async function logout() {
+      const { error } = await db.auth.signOut();
+
+      if (error) {
+        alert("Não foi possível sair: " + error.message);
+        return;
+      }
+
+      await updateSession();
+    }
+
+    db.auth.onAuthStateChange(() => {
+      updateSession();
+    });
+
+    updateSession();
+  </script>
+</body>
+</html>
